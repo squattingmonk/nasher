@@ -31,10 +31,15 @@ proc truncateFloats(j: var JsonNode, precision: range[1..32] = 4, bearing: bool 
     f.trimZeros
     if {'.', 'e'} notin f:
       f.add(".0")
-    j = newJFloat(
+    var v =
       if bearing and f == formatFloat(-PI, ffDecimal, precision):
         f.parseFloat.abs
-      else: f.parseFloat)
+      else: f.parseFloat
+    # A small negative value rounds to -0.0; write it as 0.0 so a value
+    # drifting around zero doesn't flip between the two.
+    if v == 0.0:
+      v = 0.0
+    j = newJFloat(v)
   else:
     discard
 
