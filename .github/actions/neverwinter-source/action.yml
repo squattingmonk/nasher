@@ -1,0 +1,20 @@
+name: Check out neverwinter source
+description: >
+  Clone the newest 2.x tag of neverwinter.nim and add it to nimble in develop
+  mode, so nimble uses its source without building its command-line tools.
+
+# nasher only imports neverwinter's modules, but installing it as a dependency
+# builds its ~30 command-line tools, which takes most of a CI job on a nimble
+# cache miss. A develop-mode checkout gives nimble the source without building
+# those binaries. The newest 2.x tag matches what nasher.nimble allows
+# (>= 2.3.0 & < 3.0.0). Run this from the package directory, before nimble
+# installs dependencies.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        tag=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/niv/neverwinter.nim '2.*' | head -n 1 | sed 's|.*refs/tags/||')
+        git -c advice.detachedHead=false clone --depth 1 --branch "$tag" https://github.com/niv/neverwinter.nim "$RUNNER_TEMP/neverwinter"
+        nimble develop --add:"$RUNNER_TEMP/neverwinter"

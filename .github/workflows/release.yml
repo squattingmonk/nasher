@@ -52,6 +52,9 @@ jobs:
           nim-version: ${{ env.NIM_VERSION }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check out neverwinter source
+        uses: ./.github/actions/neverwinter-source
+
       - name: Create release binary
         run: |
           if [[ "${{ matrix.target }}" == windows ]]; then

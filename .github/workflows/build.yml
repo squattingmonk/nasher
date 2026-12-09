@@ -33,6 +33,9 @@ jobs:
           nim-version: ${{ matrix.nim-version }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check out neverwinter source
+        uses: ./.github/actions/neverwinter-source
+
       - name: Install dependencies
         run: nimble install -y --depsOnly
 
