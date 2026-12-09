@@ -1,9 +1,43 @@
 # nasher changelog
 
+## 1.2.3: December 8, 2026
+
+### Recompile scripts whose includes begin with a digit [#133](https://github.com/squattingmonk/nasher/pull/133)
+
+Includes whose names began with a digit (e.g., `#include "0inc"`) were not
+tracked as dependencies. Scripts that used them were not recompiled when the
+include changed, so their old `.ncs` files were packed.
+
+### Consistent float output when unpacking [#134](https://github.com/squattingmonk/nasher/pull/134)
+
+Builds of nasher made with Nim 2.0.x wrote some truncated floats with extra
+digits (e.g., `95.97790000000001` instead of `95.9779`), so they produced
+different files than the release builds. All builds now write the same text.
+
+Values that round to `-0.0` are now written as `0.0`, so a value near zero no
+longer flips between `-0.0` and `0.0` from one unpack to the next.
+
+The first `unpack` after upgrading may rewrite these values once.
+
+### Docker image moved to `squattingmonk/nasher` [#132](https://github.com/squattingmonk/nasher/pull/132)
+
+The Docker image is now published to `squattingmonk/nasher` on Docker Hub
+automatically for each release, tagged as `X.Y.Z`, `X.Y`, `X`, and `latest`.
+If you use the old `nwntools/nasher` image, switch to the new one.
+
+The image is now built from nasher's source and fixes several problems with the
+old image: it failed to build against current base images, was missing
+`libsqlite3`, and passed flags to the script compiler that made every compile
+fail. It is also about 500 MB smaller.
+
+---
+
+Details: <https://github.com/squattingmonk/nasher/compare/1.2.2...1.2.3>
+
 ## 1.2.2: November 12, 2026
 
 Fixed an issue that caused an `IOError` when compiling hundreds of scripts
-([#131](https://github.com/squattingmonk/nasher/issues/)).
+([#131](https://github.com/squattingmonk/nasher/issues/131)).
 
 ---
 
