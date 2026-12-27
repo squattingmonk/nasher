@@ -46,21 +46,28 @@ proc launch*(opts: Options, target: Target) =
     cmd = opts["command"]
 
   var
-    path, args: string
+    path: string
+    args: seq[string]
     options = {poStdErrToStdOut, poParentStreams}
 
   case cmd
   of "play":
     path = opts.get("gameBin", getGameBin())
-    args = "+LoadNewModule"
+    args = @["+LoadNewModule"]
   of "test":
     path = opts.get("gameBin", getGameBin())
-    args = "+TestNewModule"
+    args = @["+TestNewModule"]
   of "serve":
     path = opts.get("serverBin", getServerBin())
-    args = "-module"
+    args = @["-module"]
   else:
     assert false
+
+  # The module was installed into the user directory nasher is using, so tell
+  # the game to look there instead of in its default user directory.
+  let installDir = opts.get("installDir", getEnv("NWN_HOME")).expandPath
+  if installDir.len > 0:
+    args = @["-userdirectory", installDir.absolutePath] & args
 
   path = path.expandPath
 
@@ -78,6 +85,7 @@ proc launch*(opts: Options, target: Target) =
     if fpUserExec notin path.getFilePermissions:
       fatal(fmt"Cannot {cmd} {file}: {path} is not executable")
 
-    display("Executing", fmt"{bin} {args} {name}")
-    var p = startProcess(path, dir, [args, name], options = options)
+    args.add(name)
+    display("Executing", quoteShellCommand(@[bin] & args))
+    var p = startProcess(path, dir, args, options = options)
     discard p.waitForExit
